@@ -98,16 +98,16 @@ The `AssetRegistry` submodule handles scanning, manages the asset info library, 
 Asset importers, such as `ModelImporter`, `TextureImporter`, and `MaterialImporter`, contain loading logic. These instances manage loaded assets and prevent their destruction. While there's no base class for importers, they all follow a common pattern:
 
 - Each has a loading method: `bool IAssetFactory::LoadAsset(FileId uid, TObjectPtr<Object>& out, bool bImmediate = true);`
-- Each has an asynchronous loading method: `Tasks::TaskPtr<MaterialPtr> LoadMaterial(FileId uid, MaterialPtr& outMaterial);`
-- Each has an 'locking' loading method: `bool LoadMaterial_Immediate(FileId uid, MaterialPtr& outMaterial);`
+- Each has an asynchronous loading method, for example: `Tasks::TaskPtr<MaterialPtr> MaterialImporter::LoadMaterial(FileId uid, MaterialPtr& outMaterial);`
+- Each has an 'locking' loading method, for example: `bool MaterialImporter::LoadMaterial_Immediate(FileId uid, MaterialPtr& outMaterial);`
 - Each contains an `ObjectAllocator`, which handles all assets of the same type in one place.
 - Each resolves loading promises and hot reload logic.
 
-The following code snippet illustrates the asynchronous loading of the `Sponza.obj` model. Note that the 'contract' returns a valid `ObjectPtr` instance immediately.
+The following code snippet illustrates the asynchronous loading of the `Sponza.gltf` model. Note that the 'contract' returns a valid `ObjectPtr` instance immediately.
 
 ```
 ModelPtr pModel = nullptr;
-if (auto modelFileId = App::GetSubmodule<AssetRegistry>()->GetAssetInfoPtr<ModelAssetInfoPtr>("Models/Sponza/sponza.obj"))
+if (auto modelFileId = App::GetSubmodule<AssetRegistry>()->GetAssetInfoPtr<ModelAssetInfoPtr>("Models/SponzaGlb/sponza.glb"))
 {
   App::GetSubmodule<ModelImporter>()->LoadModel(modelFileId->GetFileId(), pModel);
 }
@@ -121,13 +121,13 @@ if(!pModel->IsReady())
 ```
 
 ## <a name="MemoryManagement"></a> Memory Management
-Memory Management in **Sailor** encompasses several different systems, including Memory Allocators, Smart Pointers, and Standard C++ Memory Management. The engine is purposefully designed to leverage these varied memory management strategies to optimize both performance and efficiency. All related code for memory management is conveniently located in the '/Runtime/Memory' folder.
+Memory Management in **Sailor** is based on several different systems, including Memory Allocators, Smart Pointers, and Standard C++ Memory Management. The engine is purposefully designed to leverage these varied memory management strategies to optimize both performance and efficiency. All related code for memory management is conveniently located in the '/Runtime/Memory' folder.
 
 ### <a name="MemoryAllocators"></a> Memory Allocators
 The **Sailor** engine incorporates a diverse range of memory allocators designed to address specific requirements and optimize memory usage. These allocators play a crucial role in enhancing performance and efficiency within the engine.
 
 #### <a name="GlobalAllocators"></a> Global Allocators
-The engine includes global allocators that offer both static and non-static allocation methods, enabling developers to leverage different allocation strategies, including inline allocators. The following global allocators are available:
+The engine includes global allocators that offer both static and non-static allocation methods, enabling developers to leverage different allocation strategies, including in-place allocators. The following global allocators are available:
 
 - `MallocAllocator`: This global allocator provides a contract for utilizing the malloc and free functions from the standard library. It offers a familiar interface for memory management and allocation.
 - `LockFreeHeapAllocator`: As a thread-safe global allocator, the `LockFreeHeapAllocator` is based on the `HeapAllocator` design, with each thread having its own dedicated instance. This ensures efficient and secure memory allocation in a multi-threaded environment.
@@ -143,7 +143,7 @@ The engine includes global allocators that offer both static and non-static allo
 The engine also includes pointer agnostic allocators that are primarily used for handling various types of memory, particularly for GPU memory management. These allocators are slower in performance but offer versatility in managing different memory types. The pointer agnostic allocators in **Sailor** include:
 
 - `TBlockAllocator`: This allocator employs a block allocation strategy and serves as a universal allocator for GPU memory management. While it may have lower performance characteristics, it offers an economical solution for managing GPU memory.
-- `TPoolAllocator`: Using pooling as its main allocation strategy, the `TPoolAllocator` outperforms the `TBlockAllocator` in terms of speed. It is well-suited for GPU texture memory management, albeit with a slightly higher memory footprint.
+- `TPoolAllocator`: Using pooling as its main allocation strategy, the `TPoolAllocator` outperforms the `TBlockAllocator` in terms of speed. It is well-suited for GPU texture memory management, but has a slightly higher memory footprint.
 - `TMultiPoolAllocator`: The `TMultiPoolAllocator` takes pooling to the next level by utilizing multiple pools per allocation size. This results in improved performance compared to the `TPoolAllocator`, although it does come with increased memory consumption.
 
 These pointer agnostic allocators leverage `TMemoryPtr<T>` and `TManagedMemory<T>` to provide a standardized interface for various memory operations, including pointer shifting and offset calculations.
@@ -210,17 +210,17 @@ Tasks can have dependencies on other tasks, allowing you to create complex task 
 
 Here's an example that demonstrates the loading of a texture on the `EThreadType::Worker` thread and subsequent initialization on the `EThreadType::Render thread`:
 ```
-newPromise = Tasks::CreateTaskWithResult<TSharedPtr<Data>>("Load Texture",
-  [pTexture, assetInfo, this]() mutable
+promise = Tasks::CreateTaskWithResult<TSharedPtr<Data>>("Load Texture",
+	[pTexture, assetInfo]() mutable
 	{
 		TSharedPtr<Data> pData = TSharedPtr<Data>::Make();
-	  ...
+                ***
 		return pData;
-	})->Then<TexturePtr, TSharedPtr<Data>>([pTexture, assetInfo, this](TSharedPtr<Data> data) mutable
+	})->Then<TexturePtr>([pTexture, assetInfo, this](TSharedPtr<Data> data) mutable
 		{
-			...
+			***
 			return pTexture;
-		}, "Create RHI texture", EThreadType::RHI)->ToTaskWithResult()->Run();
+		}, "Create RHI texture", EThreadType::RHI)->ToTaskWithResult();
 ```
 #### <a name="TasksBenefits"></a> Benefits of Using Tasks
 Using tasks in the **Sailor** Engine offers several benefits:
@@ -299,16 +299,15 @@ The **Sailor** engine provides a wide array of nodes to empower your rendering p
 - ClearNode 
 - DebugDrawNode 
 - DepthPrepassNode 
-- EnvironmentNode 
 - EyeAdaptationNode 
 - FrameGraphNode 
 - LightCullingNode 
 - LinearizeDepthNode 
 - PostProcessNode 
-- RenderImGuiNode 
 - RenderSceneNode 
-- ShadowPrepassNode 
 - SkyNode
+
+and others.
 
 Below is a snippet showcasing a sample `FrameGraph` configuration:
 
@@ -364,7 +363,7 @@ The **Sailor** engine offers a wide range of features designed to enhance game d
 - HDR (High Dynamic Range) and Bloom: The engine supports HDR rendering and bloom effects, enhancing visual quality and realism.
 - Clouds Rendering: The engine includes advanced clouds rendering techniques, allowing for realistic and dynamic rendering of clouds in the game world.
 - Eye Adaptation: The engine includes eye adaptation techniques, allowing for realistic adjustment of exposure and brightness based on scene lighting conditions.
-  
+ 
 ### <a name="LightingFeatures"></a> Lighting and Shadows:
 - Forward+ Tile Based Rendering: **Sailor** leverages the Forward+ Tile Based Rendering technique, which ensures optimized lighting computations and superior performance even within intricate and detail-rich scenes.
 - Cascaded Shadow Maps (CSM) and Exponential Variance Shadow Maps (EVSM): **Sailor** incorporates the methodologies of both CSM and EVSM, resulting in precise, high-quality shadow rendering that enriches visual depth and detail.
@@ -380,10 +379,10 @@ The **Sailor** engine offers a wide range of features designed to enhance game d
 Here are some of the notable third-party libraries used in the **Sailor** project:
 
 - `Vulkan SDK`: Provides the necessary tools, libraries, and headers to develop Vulkan applications.
-- `Assimp`: A library for importing various 3D model formats into the **Sailor** engine.
+- `tinygltf`: A library for importing gltf model formats into the **Sailor** engine.
 - `nlohmann/json`: A C++ library for JSON serialization and deserialization.
 - `yaml-cpp`: A C++ library for YAML parsing and generation.
-- `EasyProfiler`: A lightweight profiling library for performance analysis and optimization.
+- `tracy`: A lightweight profiling library for performance analysis and optimization.
 - `ImGui`: A graphical user interface library for creating interactive tools and interfaces.
 - `magic_enum`: A header-only library for working with C++ enums, providing reflection and iteration capabilities.
 - `RenderDoc`: A powerful graphics debugger and profiler for capturing and analyzing rendering frames.
