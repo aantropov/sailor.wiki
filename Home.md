@@ -397,15 +397,7 @@ The **Sailor** engine offers a wide range of features designed to enhance game d
 - Multi-Threading Support: The engine provides multi-threading capabilities, allowing for parallel execution of tasks and efficient utilization of CPU resources.
 - Advanced CPU/GPU Memory Management: The engine incorporates advanced memory management techniques for both CPU and GPU, optimizing memory usage and improving performance.
 
-## <a name="ThirdParties"></a> Third Parties
+## <a name="ThirdParties/Submodules"></a> Third Parties
 Here are some of the notable third-party libraries used in the **Sailor** project:
 
-- `Vulkan SDK`: Provides the necessary tools, libraries, and headers to develop Vulkan applications.
-- `tinygltf`: A library for importing gltf model formats into the **Sailor** engine.
-- `nlohmann/json`: A C++ library for JSON serialization and deserialization.
-- `yaml-cpp`: A C++ library for YAML parsing and generation.
-- `tracy`: A lightweight profiling library for performance analysis and optimization.
-- `ImGui`: A graphical user interface library for creating interactive tools and interfaces.
-- `magic_enum`: A header-only library for working with C++ enums, providing reflection and iteration capabilities.
 - `RenderDoc`: A powerful graphics debugger and profiler for capturing and analyzing rendering frames.
-- `SPIRV-Reflect`: A library for parsing and analyzing SPIR-V shader reflection data.
