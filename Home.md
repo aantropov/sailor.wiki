@@ -28,6 +28,28 @@ Follow the steps below to build the **Sailor** project on a Windows platform:
     - During the installation process, make sure to select "Add cmake to the system PATH for all users".
 3. Download the **Sailor** repository including all its submodules: The repository contains all the source code and assets needed to build and run the **Sailor** project.
 
+#### Dependency Management with vcpkg
+
+The **Sailor** project uses [vcpkg](https://github.com/microsoft/vcpkg) for managing its external dependencies. This approach replaces the previous method of including dependencies as submodules. The following packages (installed for the `x64-windows` triplet) are used:
+
+- **glm** (`glm:x64-windows`)
+- **imgui** with Win32 bindings (`imgui[win32-binding]:x64-windows`)
+- **magic-enum** (`magic-enum:x64-windows`)
+- **nlohmann-json** (`nlohmann-json:x64-windows`)
+- **refl-cpp** (`refl-cpp:x64-windows`)
+- **spirv-reflect** (`spirv-reflect:x64-windows`)
+- **stb** (`stb:x64-windows`)
+- **tinygltf** (`tinygltf:x64-windows`)
+- **tracy** (`tracy:x64-windows`)
+- **yaml-cpp** (`yaml-cpp:x64-windows`)
+
+To update or install these dependencies, an `update_deps.bat` script is provided. This script:
+
+- Checks that the `VCPKG_ROOT` environment variable is set (pointing to your vcpkg installation).
+- Navigates to the vcpkg directory and bootstraps vcpkg if necessary.
+- Updates the package list and upgrades installed packages.
+- Installs (or updates) all required packages.
+
 #### Building for Visual Studio 2019/2022
 
 To build the project for Visual Studio 2019/2022, execute the following commands in Windows PowerShell:
