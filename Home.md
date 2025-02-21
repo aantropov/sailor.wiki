@@ -397,7 +397,7 @@ The **Sailor** engine offers a wide range of features designed to enhance game d
 - Multi-Threading Support: The engine provides multi-threading capabilities, allowing for parallel execution of tasks and efficient utilization of CPU resources.
 - Advanced CPU/GPU Memory Management: The engine incorporates advanced memory management techniques for both CPU and GPU, optimizing memory usage and improving performance.
 
-## <a name="ThirdParties/Submodules"></a> Third Parties
-Here are some of the notable third-party libraries used in the **Sailor** project:
+## <a name="ThirdParties"></a> Third Parties
+Here are some of the notable third-party libraries used in the submodules of **Sailor** project:
 
 - `RenderDoc`: A powerful graphics debugger and profiler for capturing and analyzing rendering frames.
